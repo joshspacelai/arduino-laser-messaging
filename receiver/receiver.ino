@@ -62,6 +62,7 @@ void receiveState() {
         msg += String(letter);
         if (letter == 0) {
             Serial.println(msg);
+            msg = "";
             currentState = WAITING;
             Serial.println("Changing state to WAITING");
         }

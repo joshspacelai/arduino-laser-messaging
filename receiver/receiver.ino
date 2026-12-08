@@ -2,7 +2,7 @@ const int sensorPin = A0;   // laser receiver / LDR divider
 const int threshold = 100;  // calibrate with the beam aligned
 const int charBits = 8;
 const int timeUnit = 50;
-const int precision = 5;
+const int precision = 2;
 
 enum State {WAITING, STARTING, RECEIVING};
 State currentState = WAITING;
@@ -16,8 +16,11 @@ int readAvg() {
         total += analogRead(sensorPin);
         delay(timeUnit/precision);
     }
-    if ((total / precision) < threshold)
+    if ((total / precision) < threshold) {
+//        Serial.print("1");
         return 1;
+    }
+//    Serial.print("0");
     return 0;
 }
 
@@ -38,9 +41,11 @@ void waitState() {
 
 void startState() {
     if (analogRead(sensorPin) > threshold) {
-        counter = 0;
+        counter = 1;
         while (!readAvg()) {
             counter++;
+            if (counter == charBits)
+              break;
         }
         if (counter == charBits) {
             currentState = RECEIVING;
@@ -55,17 +60,21 @@ void startState() {
 }
 
 void receiveState() {
-    letter = (letter * 2) + readAvg();
+    int newBit = readAvg();
+    letter = (letter * 2) + newBit;
+    Serial.print(newBit);
     counter++;
     if (counter == charBits) {
         counter = 0;
-        msg += String(letter);
+        msg += char(letter);
+        Serial.println(" " + (letter));
         if (letter == 0) {
             Serial.println(msg);
             msg = "";
             currentState = WAITING;
             Serial.println("Changing state to WAITING");
         }
+        letter = 0;
     }
 }
 

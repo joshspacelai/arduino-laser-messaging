@@ -1,5 +1,5 @@
 const int laserPin = 13;
-const int timeUnit = 50;
+const int timeUnit = 100;
 
 void startMsg() {
     for (int i = 0; i < 8; i++) {
